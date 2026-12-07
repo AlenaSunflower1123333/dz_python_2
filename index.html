@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python: Домашка 2 — Цикл while</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+    color: #e0e0e0;
+    padding: 20px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  header h1 { color: #4fc3f7; font-size: 2em; margin-bottom: 8px; }
+  header p { color: #aaa; }
+  .progress-bar {
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4fc3f7, #66bb6a);
+    transition: width 0.4s ease;
+    border-radius: 10px;
+  }
+  .progress-text {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.9em;
+    color: #4fc3f7;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255,255,255,0.1);
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform: translateY(0);} }
+  .card h2 {
+    color: #4fc3f7;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+  }
+  .theory {
+    background: rgba(79,195,247,0.1);
+    border-left: 4px solid #4fc3f7;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+  }
+  .theory p { margin-bottom: 10px; }
+  .theory code, code.inline {
+    background: #1a1a2e;
+    color: #ffd54f;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.95em;
+  }
+  pre {
+    background: #1a1a2e;
+    padding: 15px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 12px 0;
+    border: 1px solid rgba(255,255,255,0.1);
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.95em;
+    line-height: 1.5;
+  }
+  pre code { color: #e0e0e0; padding: 0; background: none; }
+  .kw { color: #c792ea; }
+  .str { color: #c3e88d; }
+  .num-l { color: #f78c6c; }
+  .fn { color: #82aaff; }
+  .cm { color: #7f8c9b; font-style: italic; }
+
+  .task {
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .task-label {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffd54f;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  .task-label .type { color: #4fc3f7; }
+  .task p { margin-bottom: 12px; }
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: 'Consolas', monospace;
+    font-size: 0.95em;
+    margin-bottom: 10px;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #4fc3f7;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  button {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1e1e2f;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79,195,247,0.4); }
+  button:active { transform: translateY(0); }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.correct {
+    display: block;
+    background: rgba(102,187,106,0.2);
+    border: 1px solid #66bb6a;
+    color: #81c784;
+  }
+  .feedback.wrong {
+    display: block;
+    background: rgba(239,83,80,0.2);
+    border: 1px solid #ef5350;
+    color: #ef9a9a;
+  }
+  .task.solved {
+    border-color: #66bb6a;
+    box-shadow: 0 0 15px rgba(102,187,106,0.2);
+  }
+  .task.solved .task-label::after { content: " ✅"; }
+  .hint {
+    font-size: 0.85em;
+    color: #ffd54f;
+    margin-top: 8px;
+    display: none;
+  }
+  .hint.show { display: block; }
+  .hint-btn {
+    background: transparent;
+    border: 1px dashed rgba(255,213,79,0.5);
+    color: #ffd54f;
+    padding: 5px 12px;
+    font-size: 0.85em;
+    margin-top: 5px;
+  }
+  .hint-btn:hover { background: rgba(255,213,79,0.1); box-shadow: none; transform: none; }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .option {
+    padding: 10px 14px;
+    background: #1a1a2e;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Consolas', monospace;
+    white-space: pre-line;
+  }
+  .option:hover { border-color: #4fc3f7; }
+  .option.selected { border-color: #4fc3f7; background: rgba(79,195,247,0.15); }
+  .option.correct { border-color: #66bb6a; background: rgba(102,187,106,0.2); }
+  .option.wrong { border-color: #ef5350; background: rgba(239,83,80,0.2); }
+  .finish-card {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(79,195,247,0.15), rgba(102,187,106,0.15));
+    display: none;
+  }
+  .finish-card.show { display: block; }
+  .finish-card h2 { justify-content: center; }
+  .big-emoji { font-size: 4em; margin: 10px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🏠 Домашка 2: Цикл while</h1>
+    <p>5 заданий с мгновенной проверкой. Сделай все — и ты готов к уроку 3!</p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Решено: 0 / 5</div>
+  </header>
+
+  <!-- ============ НАПОМИНАНИЕ ============ -->
+  <section class="card">
+    <h2>📖 Напоминание перед заданиями</h2>
+    <div class="theory">
+      <p><code>while</code> повторяет код, пока условие истинно. Счётчик <code>i += 1</code> увеличивает переменную на 1.</p>
+      <pre><code>i = <span class="num-l">0</span>
+<span class="kw">while</span> i &lt; <span class="num-l">3</span>:
+    <span class="fn">print</span>(<span class="str">"Шаг"</span>)
+    i += <span class="num-l">1</span></code></pre>
+      <p>💡 <b>Отступ в 4 пробела</b> внутри цикла обязателен. <code>break</code> — досрочный выход из цикла.</p>
+    </div>
+  </section>
+
+  <!-- ============ ЗАДАНИЕ 1 ============ -->
+  <section class="card">
+    <h2>Задание 1 · что выведет код</h2>
+    <div class="task" data-task="h1">
+      <div class="task-label">Задание 1 · <span class="type">с выбором ответа</span></div>
+      <p>Что выведет этот код?</p>
+      <pre><code>i = <span class="num-l">1</span>
+<span class="kw">while</span> i &lt;= <span class="num-l">3</span>:
+    <span class="fn">print</span>(i)
+    i += <span class="num-l">1</span></code></pre>
+      <div class="options">
+        <div class="option" data-correct="true">1
+2
+3</div>
+        <div class="option" data-correct="false">1
+2
+3
+4</div>
+        <div class="option" data-correct="false">0
+1
+2
+3</div>
+      </div>
+      <button class="check-btn">Проверить</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЗАДАНИЕ 2 ============ -->
+  <section class="card">
+    <h2>Задание 2 · обратный отсчёт</h2>
+    <div class="task" data-task="h2">
+      <div class="task-label">Задание 2 · <span class="type">впиши код</span></div>
+      <p>Напиши цикл, который выводит числа от 5 до 1 (каждое с новой строки).</p>
+      <textarea placeholder="i = ...
+while ...:
+    print(i)
+    i -= 1"></textarea>
+      <button class="hint-btn">💡 Подсказка</button>
+      <div class="hint"><code>i = 5</code>, условие <code>while i &gt;= 1:</code>, внутри — <code>print(i)</code> и <code>i -= 1</code> (уменьшаем на 1). Не забудь отступы!</div>
+      <button class="check-btn">Проверить</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЗАДАНИЕ 3 ============ -->
+  <section class="card">
+    <h2>Задание 3 · сумма чисел</h2>
+    <div class="task" data-task="h3">
+      <div class="task-label">Задание 3 · <span class="type">впиши код</span></div>
+      <p>Используй <code>while</code>, чтобы посчитать сумму чисел от 1 до 5 и вывести результат. Должно вывести <code>15</code>.</p>
+      <textarea placeholder="total = 0
+i = 1
+while ...:
+    total += i
+    i += 1
+print(...)"></textarea>
+      <button class="hint-btn">💡 Подсказка</button>
+      <div class="hint">Заведи <code>total = 0</code> (накопитель) и <code>i = 1</code> (счётчик). В цикле <code>while i &lt;= 5:</code> добавляй <code>total += i</code> и увеличивай <code>i += 1</code>. После цикла — <code>print(total)</code>.</div>
+      <button class="check-btn">Проверить</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЗАДАНИЕ 4 ============ -->
+  <section class="card">
+    <h2>Задание 4 · бесконечный цикл</h2>
+    <div class="task" data-task="h4">
+      <div class="task-label">Задание 4 · <span class="type">найди ошибку</span></div>
+      <p>Почему этот код зациклится (будет работать вечно)?</p>
+      <pre><code>i = <span class="num-l">1</span>
+<span class="kw">while</span> i &lt;= <span class="num-l">5</span>:
+    <span class="fn">print</span>(<span class="str">"Шаг"</span>)</code></pre>
+      <div class="options">
+        <div class="option" data-correct="true">Внутри цикла не меняется i, поэтому условие всегда истинно</div>
+        <div class="option" data-correct="false">Нужно писать while i &gt;= 5</div>
+        <div class="option" data-correct="false">Пропущены кавычки у "Шаг"</div>
+      </div>
+      <button class="check-btn">Проверить</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЗАДАНИЕ 5 ============ -->
+  <section class="card">
+    <h2>Задание 5 · код с break</h2>
+    <div class="task" data-task="h5">
+      <div class="task-label">Задание 5 · <span class="type">впиши код</span></div>
+      <p>Напиши цикл <code>while True</code>, который выводит числа от 1 и останавливается через <code>break</code>, когда число станет больше 3. То есть выведет: 1, 2, 3.</p>
+      <textarea placeholder="i = 1
+while True:
+    ...
+    if ...:
+        break"></textarea>
+      <button class="hint-btn">💡 Подсказка</button>
+      <div class="hint">Внутри: <code>print(i)</code>, затем <code>i += 1</code>, и проверка <code>if i &gt; 3: break</code>. Порядок важен — сначала вывод, потом увеличение, потом проверка.</div>
+      <button class="check-btn">Проверить</button>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ ФИНАЛ ============ -->
+  <section class="card finish-card" id="finishCard">
+    <h2>🎉 Домашка выполнена!</h2>
+    <div class="big-emoji">🏆</div>
+    <p>Ты уверенно используешь <code>while</code>, счётчики и <code>break</code>. На следующем уроке — цикл <code>for</code>!</p>
+  </section>
+
+</div>
+
+<script>
+  const tasks = document.querySelectorAll('.task');
+  const total = tasks.length;
+  const solved = new Set();
+
+  function updateProgress() {
+    const n = solved.size;
+    const pct = total ? (n / total) * 100 : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `Решено: ${n} / ${total}`;
+    if (n === total) {
+      const f = document.getElementById('finishCard');
+      f.classList.add('show');
+      f.scrollIntoView({behavior:'smooth'});
+    }
+  }
+
+  function markSolved(taskEl) {
+    taskEl.classList.add('solved');
+    solved.add(taskEl.dataset.task);
+    updateProgress();
+  }
+
+  function normalize(s) {
+    return s
+      .replace(/\r/g, '')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n')
+      .replace(/\n+/g, '\n')
+      .trim()
+      .toLowerCase();
+  }
+
+  // Выбор варианта
+  document.querySelectorAll('.task').forEach(task => {
+    const options = task.querySelectorAll('.option');
+    if (options.length) {
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          if (task.classList.contains('solved')) return;
+          options.forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+        });
+      });
+    }
+  });
+
+  // Кнопки «Проверить»
+  document.querySelectorAll('.check-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const task = btn.closest('.task');
+      if (task.classList.contains('solved')) return;
+      const feedback = task.querySelector('.feedback');
+      const options = task.querySelectorAll('.option');
+      const input = task.querySelector('input[type="text"]');
+      const textarea = task.querySelector('textarea');
+
+      let ok = false, msg = '';
+
+      if (options.length) {
+        const selected = task.querySelector('.option.selected');
+        if (!selected) {
+          feedback.className = 'feedback wrong';
+          feedback.textContent = 'Выбери один вариант ответа!';
+          return;
+        }
+        ok = selected.dataset.correct === 'true';
+        options.forEach(o => {
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === selected) o.classList.add('wrong');
+        });
+        msg = ok ? '✅ Верно!' : '❌ Не совсем. Правильный ответ подсвечен зелёным.';
+      } else if (input) {
+        const ans = normalize(input.value);
+        const exp = normalize(input.dataset.answer);
+        ok = ans === exp;
+        msg = ok ? '✅ Верно!' : '❌ Попробуй ещё.';
+      } else if (textarea) {
+        const ans = normalize(textarea.value);
+        const rules = getRulesForTask(task.dataset.task);
+        const missing = rules.filter(r => !r.test(ans));
+        ok = missing.length === 0 && ans.length > 0;
+        msg = ok ? '✅ Отлично! Код содержит всё нужное.' : '❌ Чего-то не хватает. Открой подсказку.';
+      }
+
+      feedback.className = 'feedback ' + (ok ? 'correct' : 'wrong');
+      feedback.textContent = msg;
+
+      if (ok) markSolved(task);
+    });
+  });
+
+  // Подсказки
+  document.querySelectorAll('.hint-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const hint = btn.nextElementSibling;
+      if (hint && hint.classList.contains('hint')) {
+        hint.classList.toggle('show');
+      }
+    });
+  });
+
+  // Правила проверки для textarea
+  function getRulesForTask(id) {
+    const R = {
+      // Обратный отсчёт: i = 5; while i >= 1: print(i); i -= 1
+      h2: [
+        /i\s*=\s*5/,
+        /while\s+i\s*>=\s*1\s*:/,
+        /print\s*\(\s*i\s*\)/,
+        /i\s*-=\s*1/
+      ],
+      // Сумма 1..5: total = 0; i = 1; while i <= 5: total += i; i += 1; print(total)
+      h3: [
+        /total\s*=\s*0/,
+        /i\s*=\s*1/,
+        /while\s+i\s*<=\s*5\s*:/,
+        /total\s*\+=\s*i/,
+        /i\s*\+=\s*1/,
+        /print\s*\(\s*total\s*\)/
+      ],
+      // while True + break: i = 1; while True: print(i); i += 1; if i > 3: break
+      h5: [
+        /i\s*=\s*1/,
+        /while\s+True\s*:/,
+        /print\s*\(\s*i\s*\)/,
+        /i\s*\+=\s*1/,
+        /if\s+i\s*>\s*3\s*:/,
+        /break/
+      ]
+    };
+    return R[id] || [/.*/];
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
